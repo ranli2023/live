@@ -1,0 +1,108 @@
+var rule = {
+    title: '88看球足球直播【实测修复】',
+    host: 'https://www.88kanqiu.bar',
+    url: "/live",
+    searchUrl: "",
+    searchable: 0,
+    quickSearch: 0,
+    filterable: 0,
+    multi: 0,
+
+    class_parse: `js:
+        let arrName = ["NBA","CBA","篮球综合","英超","西甲","意甲","欧冠","欧联","德甲","法甲","中超","网球","NFL"];
+        let arrUrl = ["/live/1/play","/live/2/play","/live/4/play","/live/8/play","/live/9/play","/live/10/play","/live/12/play","/live/13/play","/live/14/play","/live/15/play","/live/7/play","/live/29/play","/live/25/play"];
+        return [arrName.join('&'), arrUrl.join('&')];
+    `,
+
+    headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+    },
+    timeout: 8000,
+    play_parse: true,
+    limit: 30,
+    double: false,
+
+    推荐: $js.toString(()=>{
+        let d = [];
+        let html = fetch(input,fetch_params);
+        if(!html){ setResult(d); return; }
+        let reg = /\[.*?\]\s*(.*?)\s+([\u4e00‑‑\w0‑9: ]+?)\s*(直播中|已结束|未开始|暂无).*?href="(\/live\/(\d+)\/play)"/g;
+        let matchArr;
+        while((matchArr = reg.exec(html))!==null){
+            let title = (matchArr[1]||'').trim();
+            let subTitle = (matchArr[2]||'').trim() + " " + (matchArr[3]||'').trim();
+            let href = matchArr[4];
+            let fullUrl = rule.host + href;
+            d.push({
+                vod_name: title,
+                vod_remarks: subTitle,
+                vod_url: fullUrl,
+                vod_pic: ""
+            })
+        }
+        log("[一级]解析比赛数量："+d.length);
+        setResult(d);
+    }),
+    一级: $js.toString(()=>{
+        let d = [];
+        let html = fetch(input,fetch_params);
+        if(!html){ setResult(d); return; }
+        let reg = /\[.*?\]\s*(.*?)\s+([\u4e00‑‑\w0‑9: ]+?)\s*(直播中|已结束|未开始|暂无).*?href="(\/live\/(\d+)\/play)"/g;
+        let matchArr;
+        while((matchArr = reg.exec(html))!==null){
+            let title = (matchArr[1]||'').trim();
+            let subTitle = (matchArr[2]||'').trim() + " " + (matchArr[3]||'').trim();
+            let href = matchArr[4];
+            let fullUrl = rule.host + href;
+            d.push({
+                vod_name: title,
+                vod_remarks: subTitle,
+                vod_url: fullUrl,
+                vod_pic: ""
+            })
+        }
+        log("[一级]解析比赛数量："+d.length);
+        setResult(d);
+    }),
+
+    二级: $js.toString(()=>{
+        let VOD = {};
+        let d = [];
+        try{
+            let html = fetch(input,fetch_params);
+            if(!html){
+                log("[二级]详情页面获取为空");
+                setResult(d);
+                return;
+            }
+            let titleReg = /<h1.*?>([\s\S]*?)<\/h1>/;
+            let titleMatch = html.match(titleReg);
+            VOD.vod_name = titleMatch ? titleMatch[1].trim() : "赛事直播";
+            VOD.vod_content = input;
+            let iframeReg = /<iframe[^>]*src="([^"]+)"[^>]*>/g;
+            let iframeList = [];
+            let tmp;
+            while((tmp = iframeReg.exec(html))!==null){
+                let src = tmp[1];
+                if(src && !src.includes("ad")){
+                    iframeList.push(src);
+                }
+            }
+            log("[二级]找到iframe播放源数量："+iframeList.length);
+            let playArr = [];
+            for(let i=0;i<iframeList.length;i++){
+                playArr.push("线路"+(i+1)+"$"+iframeList[i]);
+            }
+            if(playArr.length>0){
+                VOD.vod_play_from = "88看球";
+                VOD.vod_play_url = playArr.join("#");
+                d.push(VOD);
+            }else{
+                log("[二级]页面未发现有效播放iframe");
+            }
+        }catch(e){
+            log("[二级]异常:"+e.message);
+        }
+        setResult(d);
+    })
+};

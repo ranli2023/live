@@ -1,0 +1,254 @@
+// 这里粘贴 drpy2.min.js.txt 的全部内核代码
+// ......此处省略大段内核源码......
+export default DRPY();
+
+//=====业务规则部分（腾云驾雾修订版rule）=====
+var rule = {
+    title: '腾云驾雾[官]',
+    host: 'https://v.qq.com',
+    homeUrl: '/x/bu/pagesheet/list?_all=1&append=1&channel=cartoon&listpage=1&offset=0&pagesize=21&iarea=-1&sort=18',
+    detailUrl: 'https://node.video.qq.com/x/api/float_vinfo2?cid=fyid',
+    searchUrl: '/x/search/?q=**&stag=fypage',
+    searchable: 2,
+    filterable: 1,
+    multi: 1,
+    url: '/x/bu/pagesheet/list?_all=1&append=1&channel=fyclass&listpage=1&offset=((fypage-1)*21)&pagesize=21&iarea=-1',
+    filter_url: 'sort={{fl.sort or 75}}&iyear={{fl.iyear}}&year={{fl.year}}&itype={{fl.type}}&ifeature={{fl.feature}}&iarea={{fl.area}}&itrailer={{fl.itrailer}}&gender={{fl.sex}}',
+    filter: 'H4sIAAAAAAAAA+1Y3U8aWRT/X+ZZEwYEtI9207Rp0r40+9CNDxM7G8laaZCamsYEinyoDYp1sa1I/aJSK4ita3Eo9J+Ze2fmv9g7yOWc22u3xJX0RZ7gd+ee7/M7h3mujE+EQ+O6cuOP58pf+qxyQ5kOR6LKgDKlPWaoQrOrxFhmv2e0yafnj025cCFmJSouzH4E/crcQBen+VoHH/Z1cVJq2kfzHFeVuTH35FxhaFbXIqCRnJ2YjV1JI0mWnUS5I2FQ7Ur2erxDHbT9FeE+wH0Y9wLuxbgKuCDfA7gH4epIF2dfET4M+DDGg4AHMR4APIBxP+B+N2JjA0p0pi+ZCo5cnCnXHpSpP3Ut+jSig07ruEGKSz3nysoc00SSywaVy3v2LochI/TFoZXPdWBIoJNokvqLDgz5JtVTYnA/wU2SL5CF/Q4M0TW/bpFSmnsPKivvzdYWL1MQktqg69xACBXdTNi1Je4OlIaz+YHkmhxH7mdrpFrkOPJoc5W+LnEcXLJeZsFIFXyy9nPkrIFSxPGPRboY43gQ6Z1Hzw9fN98lm+9xeCb0S5kyOvvkfzTf4pHVPJD7ZvGYfFuXmk/oG9XDPqguExV7O4bOAurFTdu+B9kR2989+1FNsyMVEUF8hcby+MyDzC9ba8I9FOLMa9NYwPogwwJdtO9BVTDHRTtRpbKG/M5OkCmwR/sMcVw2RZY/YZlwZsfi1kIa34NysEvfIJsIrtZI82/xltsfqFiuG7vnxp7RIiE9OtuX1naDdM23l0rLuBaJhsNTv5JxtYiuoWwVauSl0XO2SCrJbkjrDl0v0cKhvO4c7lutrNTpJHlqNjj5DV3hOMBLAeJozMNQYCK1IetSq86bD5LRjHlpng8VlIGVonWYkwMSX2KjQVrGnMoamPKDLQfVqDh5gjjcpF6Xtyi6tU02uhMAyS+8Mw0DbUv8+WzZWknJW5rI7CiSjWWSrP93Pt0hd00OlyOHidDko/78GUJbAqaG7+brtP4M6Yvtk8zH3pmh9JlUeNugnlz7ArC3T0Tkw51xERGJFfqTAnVa87T6T8+WeAZ95FNccnxoMAAwWBIcHAEY7FY9DDUbJbO+KK+zybJg1TmjtCvmUXg83J+CEWk5FI1ooUkdxyltkFdxmj/rOU6jozelIJGNpru1FmpAQ+D37dH7PE4qsvPe7btyftuE5ezknPgriXTvPPidy/H7ELlmd6yTHeEO0wPqH/52C2DoHzvZsqtHdvqAZE5lBiYrGbNZoAWDFnmPBS6uQv/VzT1mjDV/KsWPjV5n9113mwZ8r2V+fSuVIJsQNJ+WjRZmAX5/YBpLUiLYrIVJBvxon+yw2SEPGpYDmLX4dUDzgG5npEyKbwPQnrGepDAP2/09NvcvaIIuCAgUAAA=',
+    headers: {
+        'User-Agent': 'PC_UA'
+    },
+    timeout: 5000,
+    cate_exclude: '会员|游戏|全部',
+    class_name: '电影&电视剧&综艺&动漫&少儿&纪录片',
+    class_url: 'movie&tv&variety&cartoon&child&doco',
+    limit: 20,
+    play_parse: true,
+    lazy: $js.toString(() => {
+        let d = [];
+        const blockedField = 'https://123.yp22.cn/d/le/53SqFaimyxG6LrduZ';
+        try {
+            let headers = {
+                'User-Agent': 'okhttp/4.12.0'
+            };
+            log("[lazy] 收到响应文本长度：" + (responseText ? responseText.length : 0));
+            if (!responseText) {
+                log("[lazy] 响应为空");
+                setResult(d);
+                return;
+            }
+            let response;
+            try {
+                response = JSON.parse(responseText);
+            } catch (e) {
+                log("[lazy] JSON解析失败：" + e.message);
+                setResult(d);
+                return;
+            }
+            let urlField = Object.keys(response).find(key => key.startsWith('url'));
+            let urlValue = urlField ? response[urlField] : null;
+            log("[lazy] 提取url字段：" + urlField + " -> " + urlValue);
+            if (urlValue && urlValue.includes(blockedField)) {
+                throw new Error('该链接已被屏蔽');
+            }
+            if (urlValue) {
+                input = {
+                    url: urlValue,
+                    parse: 0,
+                    header: rule.headers
+                };
+                log("[lazy] 切换播放input到解析地址");
+            } else {
+                log("[lazy] 未找到前缀为url的字段，保持原链路");
+            }
+        } catch (error) {
+            log("[lazy] 异常：" + error.message);
+        }
+        setResult(d);
+    }),
+    推荐: '.list_item;img&&alt;img&&src;a&&Text;a&&data-float',
+    一级: '.list_item;img&&alt;img&&src;a&&Text;a&&data-float',
+    二级: $js.toString(() => {
+        let VOD = {};
+        let d = [];
+        let video_list = [];
+        let video_lists = [];
+        try {
+            let html = fetch(input, fetch_params);
+            if (!html) {
+                log("[二级] fetch 返回空");
+                setResult(d);
+                return;
+            }
+            let sourceId = '';
+            if (/get_playsource/.test(input)) {
+                let m = input.match(/id=(\d+)&/);
+                sourceId = m ? m[1] : '';
+            } else {
+                let cidMatch = input.split("cid=");
+                sourceId = cidMatch.length >= 2 ? cidMatch[1] : '';
+            }
+            let cid = sourceId;
+            log("[二级] sourceId=" + sourceId);
+            let detailUrl = "https://v.qq.com/detail/m/" + cid + ".html";
+            log("[二级] 详情页：" + detailUrl);
+            let json;
+            try {
+                json = JSON.parse(html);
+            } catch (e) {
+                log("[二级] 外层json解析失败：" + e.message);
+            }
+            if (json && json.c) {
+                VOD = {
+                    vod_url: input,
+                    vod_name: json.c.title || '',
+                    type_name: Array.isArray(json.c.typ) ? json.c.typ.join(",") : '',
+                    vod_actor: Array.isArray(json.c.nam) ? json.c.nam.join(",") : '',
+                    vod_year: json.c.year || '',
+                    vod_content: json.c.description || '',
+                    vod_remarks: json.rec || '',
+                    vod_pic: urljoin2(input, json.c.pic || '')
+                }
+            }
+            if (/get_playsource/.test(input)) {
+                try {
+                    eval(html);
+                    if (QZOutputJson && QZOutputJson.PlaylistItem && Array.isArray(QZOutputJson.PlaylistItem.indexList)) {
+                        QZOutputJson.PlaylistItem.indexList.forEach(function (it) {
+                            let dataUrl = "https://s.video.qq.com/get_playsource?id=" + sourceId + "&plat=2&type=4&data_type=3&range=" + it + "&video_type=10&plname=qq&otype=json";
+                            eval(fetch(dataUrl, fetch_params));
+                            if (QZOutputJson && QZOutputJson.PlaylistItem && Array.isArray(QZOutputJson.PlaylistItem.videoPlayList)) {
+                                QZOutputJson.PlaylistItem.videoPlayList.forEach(function (item) {
+                                    d.push({
+                                        title: item.title || '',
+                                        pic_url: item.pic || '',
+                                        desc: (item.episode_number || '') + "\t\t\t播放量：" + (item.thirdLine || ''),
+                                        url: item.playUrl || ''
+                                    })
+                                })
+                            }
+                        })
+                    }
+                } catch (e) {
+                    log("[二级] get_playsource 分支异常（接口大概率失效）：" + e.message);
+                }
+            } else {
+                if (json && Array.isArray(json.c.video_ids)) {
+                    video_lists = json.c.video_ids;
+                    let url = "https://v.qq.com/x/cover/" + sourceId + ".html";
+                    if (video_lists.length === 1) {
+                        let vid = video_lists[0];
+                        url = "https://v.qq.com/x/cover/" + cid + "/" + vid + ".html";
+                        d.push({
+                            title: "在线播放",
+                            url: url
+                        })
+                    } else if (video_lists.length > 1) {
+                        for (let i = 0; i < video_lists.length; i += 30) {
+                            video_list.push(video_lists.slice(i, i + 30))
+                        }
+                        video_list.forEach(function (it, idex) {
+                            try {
+                                let o_url = "https://union.video.qq.com/fcgi-bin/data?otype=json&tid=1804&appid=20001238&appkey=6c03bbe9658448a4&union_platform=1&idlist=" + it.join(",");
+                                let o_html = fetch(o_url, fetch_params);
+                                eval(o_html);
+                                if (QZOutputJson && Array.isArray(QZOutputJson.results)) {
+                                    QZOutputJson.results.forEach(function (it1) {
+                                        if (!it1 || !it1.fields) return;
+                                        it1 = it1.fields;
+                                        let urlItem = "https://v.qq.com/x/cover/" + cid + "/" + it1.vid + ".html";
+                                        d.push({
+                                            title: it1.title || '',
+                                            pic_url: (it1.pic160x90 || '').replace("/160", ""),
+                                            desc: it1.video_checkup_time || '',
+                                            url: urlItem,
+                                            type: (Array.isArray(it1.category_map) && it1.category_map.length > 1) ? it1.category_map[1] : ""
+                                        })
+                                    })
+                                }
+                            } catch (e) {
+                                log("[二级] union 批量拉取异常：" + e.message);
+                            }
+                        })
+                    }
+                }
+            }
+            let yg = d.filter(function (it) {
+                return it.type && it.type !== "正片"
+            });
+            let zp = d.filter(function (it) {
+                return !(it.type && it.type !== "正片")
+            });
+            if (yg.length < 1) {
+                VOD.vod_play_from = "豪洋接口分享";
+                VOD.vod_play_url = d.map(function (it) {
+                    return (it.title || '集') + "$" + (it.url || '')
+                }).join("#");
+            } else {
+                VOD.vod_play_from = "豪洋接口分享$$$预告及花絮";
+                VOD.vod_play_url = [zp, yg].map(function (it) {
+                    return it.map(function (its) {
+                        return (its.title || '集') + "$" + (its.url || '')
+                    }).join("#")
+                }).join("$$$");
+            }
+        } catch (e) {
+            log("[二级] 顶层捕获异常：" + e.message);
+        }
+        setResult(d);
+    }),
+    搜索: $js.toString(() => {
+        let d = [];
+        pdfa = jsp.pdfa;
+        pdfh = jsp.pdfh;
+        pd = jsp.pd;
+        try {
+            let html = request(input);
+            if (!html) {
+                log("[搜索] 请求返回空");
+                setResult(d);
+                return;
+            }
+            let baseList = pdfa(html, "body&&.result_item_v") || pdfa(html, "body&&.result_item") || [];
+            log("[搜索] 解析到列表数量：" + baseList.length);
+            baseList.forEach(function (it) {
+                try {
+                    let longText = pdfh(it, ".result_title&&a&&Text") || pdfh(it, "a&&Text") || '';
+                    let shortText = pdfh(it, ".type&&Text") || '';
+                    let fromTag = pdfh(it, ".result_source&&Text") || '';
+                    let score = pdfh(it, ".figure_info&&Text") || '';
+                    let content = pdfh(it, ".desc_text&&Text") || '';
+                    let rData = pdfh(it, "div&&r-data") || pdfh(it, "a&&href") || '';
+                    if (!rData) return;
+                    let cidMatch;
+                    if (rData.includes('.html')) {
+                        cidMatch = rData.match(/.*\/(.*?)\.html/);
+                    } else {
+                        cidMatch = rData.match(/cid[:=]\s*(\w+)/);
+                    }
+                    if (!cidMatch) {
+                        log("[搜索] 无法提取 cid：" + rData);
+                        return;
+                    }
+                    let cidVal = cidMatch[1];
+                    let url = "https://node.video.qq.com/x/api/float_vinfo2?cid=" + cidVal;
+                    let img = pd(it, ".figure_pic&&src") || pd(it, "img&&src") || '';
+                    if (fromTag.match(/腾讯/)) {
+                        d.push({
+                            title: longText.split(shortText)[0].trim(),
+                            img: img,
+                            url: url,
+                            content: content,
+                            desc: (shortText + " " + score).trim()
+                        })
+                    }
+                } catch (e) {
+                    log("[搜索] 单条解析异常：" + e.message);
+                }
+            });
+        } catch (e) {
+            log("[搜索] 顶层异常：" + e.message);
+        }
+        setResult(d);
+    })
+}
